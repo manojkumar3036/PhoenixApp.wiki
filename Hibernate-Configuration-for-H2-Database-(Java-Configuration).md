@@ -17,7 +17,7 @@
     `return builder.buildSessionFactory();`
     `}`    
 
-* Now we define the properties for the Hibernate    
+*  Define the properties for the Hibernate    
     `private Properties hibernateProperties() {`    
     `Properties properties = new Properties();`    
     `properties.put("hibernate.dialect", "org.hibernate.dialect.H2Dialect");`    
