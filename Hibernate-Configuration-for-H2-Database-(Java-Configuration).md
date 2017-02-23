@@ -7,20 +7,22 @@
    dataSource.setUrl(JDBC_URL);    //jdbc:h2:tcp://localhost/~/test    
    dataSource.setUsername(JDBC_USERNAME);   //sa    
    dataSource.setPassword(JDBC_PASSWORD);   //abc     
-   }```   
+   }
+```   
 
 * We need to create a Session and pass the datasource to the Session object    
-    ``` Java
+ ``` Java
     @Bean    
     public SessionFactory sessionFactory(DataSource dataSource) {    
     LocalSessionFactoryBuilder builder = new LocalSessionFactoryBuilder(dataSource);    
     builder.addProperties(hibernateProperties());   
     builder.scanPackages("com.techlook.mks.model");    
     return builder.buildSessionFactory();
-    }```    
+    }
+```    
 
 *  Define the properties for the Hibernate    
-    ``` Java 
+``` Java 
      private Properties hibernateProperties() {   
     Properties properties = new Properties();    
     properties.put("hibernate.dialect", "org.hibernate.dialect.H2Dialect");    
@@ -28,14 +30,16 @@
     properties.put("hibernate.format_sql", "true");    
     properties.put("hibernate.hbm2ddl.auto", "update");    
     properties.put("hibernate.lazy", "false");   
-    return properties;`    
-    }``` 
-
+    return properties;    
+    }
+```
+ 
 * In order to begin the transaction, we need to define it in the configuration file    
-    ``` Java
+``` Java
     @Bean    
     public HibernateTransactionManager transactionManager(SessionFactory sessionFactory) {    
     HibernateTransactionManager txManager = new HibernateTransactionManager();    
     txManager.setSessionFactory(sessionFactory);    
     return txManager;    
-    }```
+    }
+```
