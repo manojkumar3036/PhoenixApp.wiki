@@ -7,11 +7,11 @@
    dataSource.setUrl(JDBC_URL);    //jdbc:h2:tcp://localhost/~/test    
    dataSource.setUsername(JDBC_USERNAME);   //sa    
    dataSource.setPassword(JDBC_PASSWORD);   //abc     
-   }'``   
+   }```   
 
 * We need to create a Session and pass the datasource to the Session object    
     ``` Java
-     @Bean    
+    @Bean    
     public SessionFactory sessionFactory(DataSource dataSource) {    
     LocalSessionFactoryBuilder builder = new LocalSessionFactoryBuilder(dataSource);    
     builder.addProperties(hibernateProperties());   
