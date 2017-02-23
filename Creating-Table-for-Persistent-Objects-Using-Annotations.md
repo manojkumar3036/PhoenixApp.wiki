@@ -17,16 +17,14 @@ String emailId;
 ``` 
 
 > Required changes
-```Java    
-@Entity    
+```Java  
+@Table(name="User_Info")  
+@Entity   
 public class User {    
 @Id    
 int id;
+@Column(name="user_name")
 String name;
-
-// To add name of the table other than the class name use @Table(name="User_Info") before the name of the class 
-
-
-```    
-
-
+@Table and @Column annotations are used to provide different name other than the class name and column name in the database
+```
+[For Hibernate Configuration](https://github.com/manojkumar3036/PhoenixApp/wiki/Hibernate-Configuration-for-H2-Database-(Java-Configuration))
