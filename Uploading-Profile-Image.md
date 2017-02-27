@@ -139,3 +139,143 @@ public class UploadController {
 ```XML
 imageBasePath = E:/NIIT/Project/online_collaboration/assets/img/
 ```
+## Add the below code in the ApplicationIntializer
+```JAVA
+@Override
+	protected void customizeRegistration(Dynamic registration) {
+		 // upload temp file will put here
+        File uploadDirectory = new File(System.getProperty("java.io.tmpdir"));
+
+        // register a MultipartConfigElement
+        MultipartConfigElement multipartConfigElement =
+                new MultipartConfigElement(uploadDirectory.getAbsolutePath(),
+                        maxUploadSizeInMb, maxUploadSizeInMb * 2, maxUploadSizeInMb / 2);
+				
+		registration.setInitParameter("dispatchOptionsRequest", "true");
+		registration.setAsyncSupported(true);
+		registration.setMultipartConfig(multipartConfigElement);
+		super.customizeRegistration(registration);
+	}
+
+```
+## Create a Bean in the ApplicationConfiguration class
+```JAVA
+@Bean
+    public MultipartResolver multipartResolver() {
+        return new CommonsMultipartResolver();
+    }
+
+```
+## Create a module in the front end
+```ANGULARJS
+var UploadModule = angular.module('UploadModule', []);
+
+UploadModule.directive('fileModel', ['$parse', function ($parse) {
+    return {
+        restrict: 'A',
+        link: function (scope, element, attrs) {
+            var model = $parse(attrs.fileModel);
+            console.log(model);
+            var modelSetter = model.assign;
+            element.bind('change', function () {
+                scope.$apply(function () {
+                    modelSetter(scope, element[0].files[0]);
+                });
+            });
+        }
+    };
+}]);
+```
+## Create a Service for Uploading
+
+
+```AngularJS
+// factory that contains the file upload function
+UploadModule.factory('UploadFactory', ['$q', '$http', '$rootScope', function ($q, $http, $rootScope) {
+
+    var url = 'http://localhost:9090/Phoenix/';
+
+    return {
+        uploadFile: uploadFile,
+    };
+    // uploadFile function to upload the image on the server
+    function uploadFile(file) {
+
+        var deferred = $q.defer();
+
+        // NOTE: the 'Content-Type' is undefined to add a boundary between the multipart content
+        // and other data content which is added automatically thats why here we don't use 
+
+        var fd = new FormData();
+        fd.append('file', file);
+        // send the user id which can be used to update the usera
+        // and to set the file name
+        fd.append('id', $rootScope.user.userId);
+        console.log(fd);
+        $http.post(url + '/uploadPicture', fd, {
+            transformRequest: angular.identity,
+            headers: { 'Content-Type': undefined }
+        })
+            .then(
+            function (response) {
+                deferred.resolve(response.data);
+            },
+            function (error) {
+                console.log(error);
+                deferred.reject(error);
+            }
+            );
+        return deferred.promise;
+    }
+}]);
+```
+## Now create a Controller
+```AngularJS
+UploadModule.controller('UploadController', ['UploadFactory', 'AuthenticationFactory', '$rootScope', '$scope', '$timeout', function (UploadFactory, AuthenticationService, $rootScope, $scope, $timeout) {
+    var self = this;
+    self.picture = undefined;
+
+    self.customer = AuthenticationFactory.loadUserFromCookie();
+
+    // the decached technique is used to see the updated image immediately with out page refresh
+    self.customer.pictureId = self.customer.pictureId + '?decached=' + Math.random();
+
+    // once the controller loads call the jQuery
+    $timeout(function () {
+        load();
+    }, 100);
+
+    // to upload the file    
+    self.uploadFile = function () {
+
+        if (self.picture == undefined) {
+            return;
+        }
+        // self.picture will get the value from the directive created previously
+        // it is bind to the HTML input  
+        UploadService.uploadFile(self.picture)
+            .then(
+            function (response) {
+                $rootScope.message = 'Profile picture updated successfully!';
+                //message contains the pictureId updated in the backend too
+                self.customer.pictureId = response.message + '?decached=' + Math.random();
+                // update the controller user too
+                $rootScope.user.pictureId = response.message + '?decached=' + Math.random();
+                // need to update the cookie value too
+                AuthenticationFactory.saveUser($rootScope.user);
+
+                // hide the card panel by setting the rootScope.message as undefined
+                $timeout(function () {
+                    $rootScope.message = undefined;
+                }, 2000);
+
+            },
+            function (error) {
+                console.log(error);
+            }
+            )
+    };
+}]);
+
+
+```
