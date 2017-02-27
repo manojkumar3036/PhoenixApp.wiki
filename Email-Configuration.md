@@ -74,7 +74,7 @@ public class EmailService {
 
 			// set the subject and recipient of the email
 			helper.setTo(user.getEmailId());
-			helper.setSubject("WELCOME TO CommunEX");
+			helper.setSubject("WELCOME TO Phoenix");
 			helper.setFrom(from);
 
 			// send the message
